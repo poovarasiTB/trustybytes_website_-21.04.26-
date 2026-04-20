@@ -1,0 +1,47 @@
+---
+interface Props {
+  title?: string;
+  subtitle?: string;
+  articleMode?: boolean;
+  items: Array<{
+    statNumber: string;
+    statLabel: string;
+  }>;
+}
+
+const { title, subtitle, items = [], articleMode = false } = Astro.props;
+---
+
+{articleMode ? (
+  <div class="article-block">
+    {title && <h2 class="article-section-title">{title}</h2>}
+    <div class="infographic-box">
+      {subtitle && <h3>{subtitle}</h3>}
+      <div class="stats-grid">
+        {items.map((item) => (
+          <div class="stat-item">
+            <div class="stat-number">{item.statNumber}</div>
+            <div class="stat-label">{item.statLabel}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+) : (
+  <section class="section">
+    <div class="container">
+      {title && <h2 class="section-title">{title}</h2>}
+      <div class="infographic-box">
+        {subtitle && <h3>{subtitle}</h3>}
+        <div class="stats-grid">
+          {items.map((item) => (
+            <div class="stat-item">
+              <div class="stat-number">{item.statNumber}</div>
+              <div class="stat-label">{item.statLabel}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+)}

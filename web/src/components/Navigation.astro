@@ -1,0 +1,416 @@
+---
+import { getNavigationByLocation } from '../lib/payload';
+
+interface Props {
+    location: 'main-header' | 'footer' | 'mobile' | 'secondary' | 'social';
+    className?: string;
+}
+
+const { location, className = '' } = Astro.props;
+
+// Fetch navigation from CMS at BUILD TIME
+// If CMS is unavailable, uses hardcoded fallback
+let navigation = null;
+
+try {
+    // Abort after 2 seconds so a slow CMS doesn't block the build.
+    // Layout.astro pre-warms the cache in parallel, so this will almost
+    // always return immediately from cache.
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 2000);
+    
+    navigation = await getNavigationByLocation(location, controller.signal);
+    clearTimeout(timeoutId);
+    
+    // Only use if we got valid data
+    if (!navigation || !navigation.items) {
+        navigation = null;
+    }
+} catch (e) {
+    // Silently fail to fallback - CMS might not be running during build
+    navigation = null;
+}
+
+// Fallback navigation if CMS is unavailable
+const fallbackNavigation: Record<string, any> = {
+    'main-header': {
+        items: [
+            {
+                label: 'What We Enable',
+                url: '/services',
+                megaMenu: true,
+                megaMenuColumns: [
+                    {
+                        columnTitle: 'Agile Digital Engineering',
+                        links: [
+                            { label: 'Overview', url: '/agile-digital-engineering' },
+                            { label: 'Application Modernization', url: '/application-modernization' },
+                            { label: 'Custom Software Development', url: '/custom-software-development' },
+                            { label: 'Web Application Development', url: '/web-application-development' },
+                            { label: 'Mobile App Development', url: '/mobile-app-development' },
+                            { label: 'Enterprise Software Solutions', url: '/enterprise-software-solutions' },
+                            { label: 'AI-Enabled Engineering', url: '/ai-enabled-engineering' },
+                            { label: 'Automation Solutions', url: '/automation-solutions' },
+                            { label: 'Architecture & Technology Consulting', url: '/architecture-technology-consulting' },
+                            { label: 'Case Studies', url: '/case-studies?service=agile-digital-engineering' },
+                            { label: 'Related Insights', url: '/insights?category=agile-digital-engineering' },
+                        ],
+                    },
+                    {
+                        columnTitle: 'Digital Reliability Services',
+                        links: [
+                            { label: 'Overview', url: '/digital-reliability-services' },
+                            { label: '24x7 IT Support & Monitoring', url: '/24x7-it-support-monitoring' },
+                            { label: 'Application Managed Services', url: '/application-managed-services' },
+                            { label: 'Infrastructure Managed Services', url: '/infrastructure-managed-services' },
+                            { label: 'Cloud Management & Optimization', url: '/cloud-management-optimization' },
+                            { label: 'DevOps & CI/CD Automation', url: '/devops-cicd-automation' },
+                            { label: 'Cyber Security & Compliance', url: '/cyber-security-compliance' },
+                            { label: 'Incident & Problem Management', url: '/incident-problem-management' },
+                            { label: 'AI & Analytics Driven Operations', url: '/ai-analytics-driven-operations' },
+                            { label: 'Case Studies', url: '/case-studies?service=digital-reliability' },
+                            { label: 'Related Insights', url: '/insights?category=digital-reliability' },
+                        ],
+                    },
+                    {
+                        columnTitle: 'Launchpad Product Studio',
+                        links: [
+                            { label: 'Overview', url: '/launchpad-product-studio' },
+                            { label: 'Product Strategy & Discovery', url: '/product-strategy-discovery' },
+                            { label: 'Rapid Prototyping & MVP Development', url: '/rapid-prototyping-mvp-development' },
+                            { label: 'Product Engineering', url: '/product-engineering' },
+                            { label: 'Continuous Enhancement', url: '/continuous-enhancement' },
+                            { label: 'Product Launch & Scale', url: '/product-launch-scale' },
+                            { label: 'Founder-Led Product Advisory', url: '/founder-led-product-advisory' },
+                            { label: 'Case Studies', url: '/case-studies?service=launchpad' },
+                            { label: 'Related Insights', url: '/insights?category=launchpad' },
+                        ],
+                    },
+                    {
+                        columnTitle: 'Industries We Enable',
+                        links: [
+                            { label: 'Overview', url: '/industries' },
+                            { label: 'Banking & Financial Services', url: '/banking-financial-services' },
+                            { label: 'Fintech & Payments', url: '/fintech-payments' },
+                            { label: 'Healthcare & Medical Devices', url: '/healthcare-medical-devices' },
+                            { label: 'Telecom', url: '/telecom' },
+                            { label: 'Electric Vehicles & Mobility', url: '/electric-vehicles-mobility' },
+                            { label: 'Retail & E-Commerce', url: '/retail-ecommerce' },
+                            { label: 'Digital Signage & Media', url: '/digital-signage-media' },
+                            { label: 'Supply Chain & Procurement', url: '/supply-chain-procurement' },
+                            { label: 'Marketing Technology', url: '/marketing-technology' },
+                        ],
+                    },
+                ],
+            },
+            {
+                label: 'Our Perspectives',
+                url: '/perspectives',
+                megaMenu: true,
+                megaMenuColumns: [
+                    {
+                        columnTitle: 'Insights & Blogs',
+                        links: [
+                            { label: 'Overview', url: '/insights-blogs' },
+                            { label: 'Engineering & Architecture', url: '/engineering-architecture' },
+                            { label: 'AI & Automation', url: '/ai-automation' },
+                            { label: 'Cloud, DevOps & Reliability', url: '/cloud-devops-reliability' },
+                            { label: 'Product & MVP Thinking', url: '/product-mvp-thinking' },
+                            { label: 'Delivery & Operations', url: '/delivery-operations' },
+                        ],
+                    },
+                    {
+                        columnTitle: 'Case Studies',
+                        links: [
+                            { label: 'All Case Studies', url: '/case-studies' },
+                            { label: 'By Industry', url: '/case-studies?filter=industry' },
+                            { label: 'By Service', url: '/case-studies?filter=service' },
+                            { label: 'By Technology', url: '/case-studies?filter=technology' },
+                        ],
+                    },
+                    {
+                        columnTitle: 'Point of View (POV)',
+                        links: [
+                            { label: 'Overview', url: '/point-of-view' },
+                            { label: 'Fintech & Payments', url: '/pov-fintech-payments' },
+                            { label: 'AI-Driven Engineering', url: '/pov-ai-driven-engineering' },
+                            { label: 'Digital Reliability & SRE', url: '/pov-digital-reliability-sre' },
+                            { label: 'Product-Market Fit', url: '/pov-product-market-fit' },
+                            { label: 'Cost Optimization & TCO', url: '/pov-cost-optimization-tco' },
+                        ],
+                    },
+                    {
+                        columnTitle: 'Research & Reports',
+                        links: [
+                            { label: 'Overview', url: '/research-reports' },
+                            { label: 'Industry Deep Dives', url: '/industry-deep-dives' },
+                            { label: 'Technology Evaluations', url: '/technology-evaluations' },
+                            { label: 'Architecture & Scalability Notes', url: '/architecture-scalability-notes' },
+                        ],
+                    },
+                    {
+                        columnTitle: 'Trends & Outlook',
+                        links: [
+                            { label: 'Overview', url: '/trends-outlook' },
+                            { label: 'Industry Trends', url: '/industry-trends' },
+                            { label: 'Regulatory & Compliance Updates', url: '/regulatory-compliance-updates' },
+                            { label: 'Emerging Technologies', url: '/emerging-technologies' },
+                        ],
+                    },
+                ],
+            },
+            {
+                label: 'Who We Are',
+                url: '/about',
+                megaMenu: true,
+                megaMenuColumns: [
+                    {
+                        columnTitle: 'About Trusty Bytes',
+                        links: [
+                            { label: 'Overview', url: '/about' },
+                            { label: 'Our Mission & Values', url: '/mission-values' },
+                            { label: 'Global Delivery Model', url: '/global-delivery-model' },
+                            { label: 'Client Regions', url: '/client-regions' },
+                        ],
+                    },
+                    {
+                        columnTitle: 'Leadership Team',
+                        links: [
+                            { label: 'Overview', url: '/leadership-team' },
+                            { label: 'Founders', url: '/founders' },
+                            { label: 'Delivery Leadership', url: '/delivery-leadership' },
+                        ],
+                    },
+                    {
+                        columnTitle: 'The Trusty Bytes Way',
+                        links: [
+                            { label: 'Overview', url: '/trusty-bytes-way' },
+                            { label: 'Customer-Centric Approach', url: '/customer-centric-approach' },
+                            { label: 'Risk-Aware Execution', url: '/risk-aware-execution' },
+                            { label: 'AI-Enhanced Delivery', url: '/ai-enhanced-delivery' },
+                            { label: 'Outcome-Focused Partnerships', url: '/outcome-focused-partnerships' },
+                        ],
+                    },
+                    {
+                        columnTitle: 'Engagement Models',
+                        links: [
+                            { label: 'Overview', url: '/engagement-models' },
+                            { label: 'Fixed Price', url: '/fixed-price' },
+                            { label: 'Time & Material', url: '/time-material' },
+                            { label: 'Dedicated Teams', url: '/dedicated-teams' },
+                            { label: 'Managed Services', url: '/managed-services' },
+                            { label: 'Staff Augmentation', url: '/staff-augmentation' },
+                            { label: 'Offshore Development Center', url: '/offshore-development-center' },
+                        ],
+                    },
+                    {
+                        columnTitle: 'Corporate Information',
+                        links: [
+                            { label: 'Overview', url: '/corporate-information' },
+                            { label: 'Legal & Compliance', url: '/legal-compliance' },
+                            { label: 'Certifications', url: '/certifications' },
+                            { label: 'Policies', url: '/policies' },
+                        ],
+                    },
+                    {
+                        columnTitle: 'Client Success',
+                        links: [
+                            { label: 'Overview', url: '/client-success' },
+                            { label: 'Testimonials', url: '/testimonials' },
+                            { label: 'Long-Term Partnerships', url: '/long-term-partnerships' },
+                        ],
+                    },
+                ],
+            },
+            {
+                label: 'Careers',
+                url: '/careers',
+                megaMenu: true,
+                megaMenuColumns: [
+                    {
+                        columnTitle: 'Careers',
+                        links: [
+                            { label: 'Life at Trusty Bytes', url: '/careers' },
+                            { label: 'Our Culture & Values', url: '/culture-values' },
+                            { label: 'Engineering Careers', url: '/engineering-careers' },
+                            { label: 'Data & AI Careers', url: '/data-ai-careers' },
+                            { label: 'Cloud & Reliability Careers', url: '/cloud-reliability-careers' },
+                            { label: 'Open Positions', url: '/open-positions' },
+                            { label: 'Hiring Process', url: '/hiring-process' },
+                            { label: 'Apply Now', url: '/apply-now' },
+                        ],
+                    },
+                ],
+            },
+            {
+                label: 'Contact Us',
+                url: '/contact',
+                megaMenu: true,
+                megaMenuColumns: [
+                    {
+                        columnTitle: 'Contact Us',
+                        links: [
+                            { label: 'Talk to an Expert', url: '/contact' },
+                            { label: 'Sales Enquiries', url: '/sales-enquiries' },
+                            { label: 'Partnership Enquiries', url: '/partnership-enquiries' },
+                            { label: 'Careers Contact', url: '/careers-contact' },
+                            { label: 'Global Delivery Center (Chennai)', url: '/global-delivery-center' },
+                            { label: 'Connect with Us', url: '/connect-with-us' },
+                        ],
+                    },
+                ],
+            },
+        ],
+    },
+    'footer': {
+        items: [
+            {
+                label: 'Company',
+                children: [
+                    { label: 'Who We Are', url: '/about' },
+                    { label: 'Careers', url: '/careers' },
+                    { label: 'Contact', url: '/contact' },
+                ],
+            },
+            {
+                label: 'Offerings',
+                children: [
+                    { label: 'What We Enable', url: '/services' },
+                    { label: 'Our Perspectives', url: '/perspectives' },
+                ],
+            },
+            {
+                label: 'Legal',
+                children: [
+                    { label: 'Privacy Policy', url: '/privacy-policy' },
+                    { label: 'Terms & Conditions', url: '/terms-conditions' },
+                    { label: 'Cookie Policy', url: '/cookie-policy' },
+                    { label: 'Accessibility', url: '/accessibility-statement' },
+                ],
+            },
+        ],
+    },
+    'mobile': {
+        items: [],
+    },
+    'secondary': {
+        items: [
+            { label: 'Privacy Policy', url: '/privacy-policy' },
+            { label: 'Terms of Service', url: '/terms-conditions' },
+            { label: 'Cookie Policy', url: '/cookie-policy' },
+        ],
+    },
+    'social': {
+        items: [
+            { label: 'LinkedIn', url: 'https://linkedin.com/company/trustybytes', openInNewTab: true },
+            { label: 'Twitter', url: 'https://twitter.com/trustybytes', openInNewTab: true },
+            { label: 'GitHub', url: 'https://github.com/trustybytes', openInNewTab: true },
+        ],
+    },
+};
+
+// Use CMS navigation if available, otherwise use fallback
+const navData = navigation || fallbackNavigation[location] || { items: [] };
+const isCms = !!navigation;
+---
+
+{location === 'main-header' && (
+    <ul class={`nav-list ${className}`}>
+        {navData.items.map((item: any) => (
+            <li class={`nav-item${item.megaMenu ? ' mega' : ''}${item.label === 'Contact Us' ? ' cta' : ''}`}>
+                <a href={item.url}>{item.label}</a>
+                {item.megaMenu && item.megaMenuColumns && (
+                    <div class="mega-menu">
+                        {item.megaMenuColumns.map((column: any) => (
+                            <div class="mega-column">
+                                <h4>{column.columnTitle}</h4>
+                                <ul>
+                                    {column.links.map((link: any) => (
+                                        <li>
+                                            <a href={link.url}>
+                                                {link.label}
+                                                {link.description && <small>{link.description}</small>}
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ))}
+                    </div>
+                )}
+                {item.children && !item.megaMenu && (
+                    <ul class="submenu">
+                        {item.children.map((child: any) => (
+                            <li>
+                                <a href={child.url} target={child.openInNewTab ? '_blank' : undefined}>
+                                    {child.label}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </li>
+        ))}
+    </ul>
+)}
+
+{location === 'footer' && (
+    <div class={`footer-grid ${className}`}>
+        <div>
+            <h4>Trusty Bytes</h4>
+            <p>Engineering digital systems with trust and reliability.</p>
+        </div>
+        {navData.items.map((item: any) => (
+            <div>
+                <h4>{item.label}</h4>
+                {item.children && item.children.map((child: any) => (
+                    <a href={child.url}>{child.label}</a>
+                ))}
+                {item.links && item.links.map((link: any) => (
+                    <a href={link.url}>{link.label}</a>
+                ))}
+            </div>
+        ))}
+    </div>
+)}
+
+{location === 'mobile' && (
+    <nav class={`mobile-nav ${className}`}>
+        {navData.items.map((item: any) => (
+            <div class="mobile-nav-item">
+                <a href={item.url}>{item.label}</a>
+                {item.children && (
+                    <ul class="mobile-submenu">
+                        {item.children.map((child: any) => (
+                            <li><a href={child.url}>{child.label}</a></li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+        ))}
+    </nav>
+)}
+
+{location === 'secondary' && (
+    <ul class={`secondary-nav ${className}`}>
+        {navData.items.map((item: any) => (
+            <li>
+                <a href={item.url} target={item.openInNewTab ? '_blank' : undefined}>
+                    {item.label}
+                </a>
+            </li>
+        ))}
+    </ul>
+)}
+
+{location === 'social' && (
+    <ul class={`social-nav ${className}`}>
+        {navData.items.map((item: any) => (
+            <li>
+                <a href={item.url} target={item.openInNewTab ? '_blank' : undefined} rel="noopener">
+                    {item.label}
+                </a>
+            </li>
+        ))}
+    </ul>
+)}

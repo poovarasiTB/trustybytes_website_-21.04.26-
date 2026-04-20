@@ -1,0 +1,89 @@
+---
+import { serializeLexical } from '../../lib/serializeLexical';
+
+interface Props {
+  title?: string;
+  articleMode?: boolean;
+  items: Array<{
+    question: string;
+    answer: any;
+  }>;
+}
+
+const { title, items = [], articleMode = false } = Astro.props;
+---
+
+{articleMode ? (
+  <div class="article-block">
+    {title && <h2 class="article-section-title">{title}</h2>}
+    <div class="faq-list">
+      {items.map((item) => (
+        <details class="faq-item">
+          <summary>{item.question}</summary>
+          <div class="faq-answer" set:html={typeof item.answer === 'string' ? `<p>${item.answer}</p>` : serializeLexical(item.answer)}></div>
+        </details>
+      ))}
+    </div>
+  </div>
+) : (
+  <section class="section">
+    <div class="container">
+      {title && <h2 class="section-title">{title}</h2>}
+      <div class="faq-list">
+      {items.map((item) => (
+        <details class="faq-item">
+          <summary>{item.question}</summary>
+          <div class="faq-answer" set:html={typeof item.answer === 'string' ? `<p>${item.answer}</p>` : serializeLexical(item.answer)}></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+)}
+
+<style>
+  .section-title {
+    text-align: center;
+    font-size: 36px;
+    margin-bottom: 48px;
+  }
+  .faq-list {
+    max-width: 800px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .faq-item {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-secondary);
+    overflow: hidden;
+  }
+  .faq-item summary {
+    padding: 24px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    position: relative;
+    padding-right: 50px;
+  }
+  .faq-item summary::after {
+    content: '+';
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 24px;
+    transition: transform 0.3s ease;
+  }
+  .faq-item[open] summary::after {
+    content: '-';
+    transform: translateY(-50%) rotate(180deg);
+  }
+  .faq-answer {
+    padding: 0 24px 24px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import { serializeLexical } from '../../lib/serializeLexical';
+
+interface Props {
+  content: any;
+  articleMode?: boolean;
+}
+
+const { content, articleMode = false } = Astro.props;
+const html = serializeLexical(content);
+---
+
+{articleMode ? (
+  <div class="rich-text article-block" set:html={html}></div>
+) : (
+  <section class="section">
+    <div class="container">
+      <div class="rich-text" set:html={html}></div>
+    </div>
+  </section>
+)}
+
+<style>
+  .rich-text {
+    max-width: 900px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+  .rich-text :global(h2) {
+    font-size: 32px;
+    margin: 48px 0 24px;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 12px;
+  }
+  .rich-text :global(h3) {
+    font-size: 24px;
+    margin: 32px 0 16px;
+  }
+  .rich-text :global(p) {
+    margin-bottom: 20px;
+  }
+  .rich-text :global(ul), .rich-text :global(ol) {
+    margin-bottom: 24px;
+    padding-left: 24px;
+  }
+  .rich-text :global(li) {
+    margin-bottom: 12px;
+  }
+</style>

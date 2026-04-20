@@ -1,0 +1,502 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getTestimonials } from '../../lib/payload';
+import { PAYLOAD_URL } from '../../lib/payload';
+
+export async function getStaticPaths() {
+  try {
+    const testimonials = await getTestimonials() || [];
+
+    return [
+      { params: {} },
+    ];
+  } catch (error) {
+    console.error('Error generating testimonials paths:', error);
+    return [];
+  }
+}
+
+let { testimonials } = Astro.props;
+
+// Fallback fetch if needed
+if (!testimonials) {
+  const res = await fetch(`${PAYLOAD_URL}/api/testimonials?limit=1000`);
+  const data = await res.json();
+  testimonials = data.docs || [];
+}
+
+// Sort by order, then featured
+testimonials.sort((a: any, b: any) => {
+  if (a.order !== undefined && b.order !== undefined) return a.order - b.order;
+  if (a.featured && !b.featured) return -1;
+  if (!a.featured && b.featured) return 1;
+  return 0;
+});
+
+const getFullUrl = (url: string) => {
+  if (!url) return '';
+  if (url.startsWith('http')) return url;
+  return `${PAYLOAD_URL}${url}`;
+};
+
+// Category display names
+const categoryNames: Record<string, string> = {
+  'client-success': 'Client Success',
+  'project-delivery': 'Project Delivery',
+  'partnership': 'Partnership',
+  'technical-excellence': 'Technical Excellence',
+};
+---
+
+<Layout title="Client Testimonials" description="Hear from our clients about their experience working with Trusty Bytes">
+  <main class="testimonials-page">
+    <!-- Hero -->
+    <section class="testimonials-hero">
+      <div class="container">
+        <h1>Client Testimonials</h1>
+        <p class="lead">Hear from our clients about their experience working with Trusty Bytes and the results we've delivered together</p>
+      </div>
+    </section>
+
+    <!-- Featured Testimonial -->
+    {testimonials.length > 0 && testimonials[0].featured && (
+      <section class="featured-section">
+        <div class="container">
+          <div class="featured-testimonial">
+            <div class="quote-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor" opacity="0.2">
+                <path d="M14.017 21v-3.999c0-1.105.895-2 2-2h3.983v-4.001h-3.983c-2.209 0-4-1.791-4-4v-3.999h-4v3.999c0 3.313 2.687 6 6 6v3.999h-3.983c-1.105 0-2 .895-2 2v3.999h3.983zm-10.017 0v-3.999c0-1.105.895-2 2-2h3.983v-4.001h-3.983c-2.209 0-4-1.791-4-4v-3.999h-4v3.999c0 3.313 2.687 6 6 6v3.999h-3.983c-1.105 0-2 .895-2 2v3.999h3.983z"/>
+              </svg>
+            </div>
+            <blockquote class="featured-quote">
+              "{testimonials[0].quote}"
+            </blockquote>
+            <div class="featured-author">
+              {testimonials[0].clientPhoto && (
+                <img src={getFullUrl(testimonials[0].clientPhoto.url)} alt={testimonials[0].clientName} class="author-photo" />
+              )}
+              <div class="author-info">
+                <span class="author-name">{testimonials[0].clientName}</span>
+                {testimonials[0].clientTitle && <span class="author-title">{testimonials[0].clientTitle}</span>}
+                {testimonials[0].clientCompany && <span class="author-company">{testimonials[0].clientCompany}</span>}
+              </div>
+              {testimonials[0].companyLogo && (
+                <img src={getFullUrl(testimonials[0].companyLogo.url)} alt={testimonials[0].clientCompany} class="company-logo" />
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Testimonials Grid -->
+    <section class="testimonials-section">
+      <div class="container">
+        <h2 class="section-title">What Our Clients Say</h2>
+        
+        {testimonials.length === 0 ? (
+          <div class="no-results">
+            <h2>No testimonials yet</h2>
+            <p>Check back soon for client feedback</p>
+          </div>
+        ) : (
+          <div class="testimonials-grid">
+            {testimonials.map((t: any, index: number) => (
+              // Skip first if featured (already shown)
+              index === 0 && t.featured ? null : (
+                <div class="testimonial-card">
+                  <div class="quote-mark">"</div>
+                  <blockquote class="testimonial-quote">
+                    {t.quote}
+                  </blockquote>
+                  {t.fullTestimonial && (
+                    <div class="testimonial-full" set:html={t.fullTestimonial} />
+                  )}
+                  <div class="testimonial-author">
+                    {t.clientPhoto && (
+                      <img src={getFullUrl(t.clientPhoto.url)} alt={t.clientName} class="author-photo" />
+                    )}
+                    <div class="author-details">
+                      <span class="author-name">{t.clientName}</span>
+                      {t.clientTitle && <span class="author-title">{t.clientTitle}</span>}
+                      {t.clientCompany && <span class="author-company">{t.clientCompany}</span>}
+                    </div>
+                  </div>
+                  {t.category && (
+                    <span class="category-tag">{categoryNames[t.category] || t.category}</span>
+                  )}
+                </div>
+              )
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- Video Testimonials (if any) -->
+    {testimonials.some((t: any) => t.videoUrl) && (
+      <section class="video-section">
+        <div class="container">
+          <h2 class="section-title">Video Stories</h2>
+          <div class="video-grid">
+            {testimonials.filter((t: any) => t.videoUrl).map((t: any) => (
+              <div class="video-card">
+                <div class="video-wrapper">
+                  <iframe 
+                    src={`https://www.youtube.com/embed/${extractVideoId(t.videoUrl)}`} 
+                    title={t.clientName}
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen
+                  ></iframe>
+                </div>
+                <div class="video-info">
+                  <p class="video-quote">"{t.quote}"</p>
+                  <span class="video-author">{t.clientName}, {t.clientCompany}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- CTA -->
+    <section class="testimonials-cta">
+      <div class="container">
+        <h2>Ready to Write Your Success Story?</h2>
+        <p>Join the growing list of satisfied clients who trust us with their digital transformation</p>
+        <a href="/contact" class="btn-primary">Get Started</a>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .testimonials-page {
+    min-height: 100vh;
+  }
+
+  .testimonials-hero {
+    padding: 120px 0 80px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+  }
+
+  .testimonials-hero h1 {
+    font-size: 56px;
+    margin-bottom: 24px;
+  }
+
+  .lead {
+    font-size: 20px;
+    max-width: 800px;
+    opacity: 0.95;
+  }
+
+  .featured-section {
+    padding: 80px 0;
+    background: var(--bg-secondary);
+  }
+
+  .featured-testimonial {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 60px;
+    background: var(--card-bg);
+    border-radius: 24px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+  }
+
+  .quote-icon {
+    margin-bottom: 32px;
+    color: var(--primary);
+  }
+
+  .featured-quote {
+    font-size: 28px;
+    font-style: italic;
+    line-height: 1.6;
+    color: var(--text-primary);
+    margin-bottom: 40px;
+  }
+
+  .featured-author {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .author-photo {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--border-color);
+  }
+
+  .author-info {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  .author-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .author-title {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .author-company {
+    font-size: 14px;
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .company-logo {
+    height: 50px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .testimonials-section {
+    padding: 80px 0;
+  }
+
+  .section-title {
+    font-size: 42px;
+    text-align: center;
+    margin-bottom: 60px;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 80px 0;
+  }
+
+  .no-results h2 {
+    font-size: 32px;
+    margin-bottom: 16px;
+  }
+
+  .no-results p {
+    font-size: 18px;
+    color: var(--text-secondary);
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 40px;
+  }
+
+  .testimonial-card {
+    background: var(--card-bg);
+    padding: 40px;
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .testimonial-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  }
+
+  .quote-mark {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    font-size: 80px;
+    line-height: 1;
+    color: var(--primary);
+    opacity: 0.15;
+    font-family: Georgia, serif;
+  }
+
+  .testimonial-quote {
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--text-primary);
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .testimonial-full {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .testimonial-author .author-photo {
+    width: 56px;
+    height: 56px;
+  }
+
+  .author-details {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .author-details .author-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .author-details .author-title {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .author-details .author-company {
+    font-size: 13px;
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .category-tag {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 6px 12px;
+    background: var(--bg-secondary);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .video-section {
+    padding: 80px 0;
+    background: var(--bg-secondary);
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 40px;
+  }
+
+  .video-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+  }
+
+  .video-wrapper {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    background: #000;
+  }
+
+  .video-wrapper iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .video-info {
+    padding: 24px;
+  }
+
+  .video-quote {
+    font-size: 16px;
+    font-style: italic;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+
+  .video-author {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .testimonials-cta {
+    padding: 100px 0;
+    text-align: center;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+  }
+
+  .testimonials-cta h2 {
+    font-size: 42px;
+    margin-bottom: 16px;
+  }
+
+  .testimonials-cta p {
+    font-size: 20px;
+    margin-bottom: 32px;
+    opacity: 0.95;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    background: #fff;
+    color: var(--primary);
+    padding: 16px 40px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 18px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    color: #000;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+
+  @media (max-width: 968px) {
+    .testimonials-hero h1 {
+      font-size: 42px;
+    }
+
+    .featured-quote {
+      font-size: 22px;
+    }
+
+    .testimonials-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .video-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+{
+  // Helper function to extract YouTube video ID
+  function extractVideoId(url: string) {
+    if (!url) return null;
+    const match = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
+    return match ? match[1] : url;
+  }
+}

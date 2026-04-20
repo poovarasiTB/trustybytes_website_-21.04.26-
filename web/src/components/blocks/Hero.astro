@@ -1,0 +1,35 @@
+---
+interface Props {
+  title: string;
+  subtitle?: string;
+  metaText?: string;
+  backgroundImage?: any;
+  contentImageUrl?: string;
+}
+
+const { title, subtitle, metaText, backgroundImage, contentImageUrl } = Astro.props;
+
+// If metaText is present → full gradient hero (home / landing pages).
+// Otherwise → content-hero (inner/detail pages).
+const isMainHero = Boolean(metaText);
+---
+
+{isMainHero ? (
+  <section class="hero">
+    <div class="container">
+      <span class="meta">{metaText}</span>
+      <h1>{title}</h1>
+      {subtitle && <p>{subtitle}</p>}
+    </div>
+  </section>
+) : (
+  <div class="content-hero">
+    <h1>{title}</h1>
+    {subtitle && <p class="lead">{subtitle}</p>}
+    {contentImageUrl && (
+      <div class="content-image">
+        <img src={contentImageUrl} alt={title} loading="lazy" />
+      </div>
+    )}
+  </div>
+)}

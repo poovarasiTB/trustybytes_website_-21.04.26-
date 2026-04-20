@@ -1,0 +1,91 @@
+---
+---
+<button 
+  class="scroll-to-top" 
+  id="scrollToTop" 
+  aria-label="Scroll to top"
+  title="Go to top"
+>
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M18 15L12 9L6 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<script is:inline>
+  const btn = document.getElementById('scrollToTop');
+  
+  // Show/hide button based on scroll position
+  function toggleButton() {
+    if (window.scrollY > 300) {
+      btn.classList.add('visible');
+    } else {
+      btn.classList.remove('visible');
+    }
+  }
+  
+  // Scroll to top when clicked
+  function scrollToTop() {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  }
+  
+  // Add event listeners
+  window.addEventListener('scroll', toggleButton, { passive: true });
+  btn.addEventListener('click', scrollToTop);
+  
+  // Initial check
+  toggleButton();
+</script>
+
+<style>
+  .scroll-to-top {
+    position: fixed;
+    bottom: 170px;
+    right: 24px;
+    width: 48px;
+    height: 48px;
+    background: var(--primary, #0066CC);
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+    z-index: 998;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    color: #fff;
+  }
+
+  .scroll-to-top:hover {
+    background: var(--accent, #00D4AA);
+    color: #000;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 102, 204, 0.4);
+  }
+
+  .scroll-to-top:active {
+    transform: translateY(0) scale(0.95);
+  }
+
+  .scroll-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  /* Stack below chat bubble on mobile */
+  @media (max-width: 768px) {
+    .scroll-to-top {
+      bottom: 170px;
+      right: 16px;
+      width: 44px;
+      height: 44px;
+    }
+  }
+</style>

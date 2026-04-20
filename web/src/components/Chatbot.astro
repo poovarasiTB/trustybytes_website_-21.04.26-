@@ -1,0 +1,66 @@
+---
+---
+<div class="chatbot-floater" id="chatbotFloater" aria-label="Open chat">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<div class="chatbot-container" id="chatbotContainer">
+  <div class="chatbot-header">
+    <div class="chatbot-header-content">
+      <div class="chatbot-avatar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="chatbot-header-text">
+        <h3>Trusty Bytes Support</h3>
+        <p class="chatbot-status">Online</p>
+      </div>
+    </div>
+    <button class="chatbot-close" id="chatbotClose" aria-label="Close chat">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+  <div class="chatbot-messages" id="chatbotMessages">
+    <div class="chatbot-message bot-message">
+      <div class="message-avatar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="message-content">
+        <p>Hello! 👋 Welcome to Trusty Bytes. How can I help you today?</p>
+      </div>
+    </div>
+  </div>
+  <div class="chatbot-input-container">
+    <input type="text" class="chatbot-input" id="chatbotInput" placeholder="Type your message..." aria-label="Type your message">
+    <button class="chatbot-send" id="chatbotSend" aria-label="Send message">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 9L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script is:inline>
+  const floater = document.getElementById('chatbotFloater');
+  const container = document.getElementById('chatbotContainer');
+  const close = document.getElementById('chatbotClose');
+
+  if (floater && container && close) {
+    floater.addEventListener('click', () => {
+      container.classList.toggle('open');
+      floater.classList.toggle('hidden');
+    });
+
+    close.addEventListener('click', () => {
+      container.classList.remove('open');
+      floater.classList.remove('hidden');
+    });
+  }
+</script>

@@ -1,0 +1,111 @@
+---
+import { PAYLOAD_URL } from '../../lib/payload';
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  experts?: any[];
+}
+
+const { title, subtitle, experts = [] } = Astro.props;
+
+const getFullUrl = (url: string) => {
+  if (!url) return '';
+  if (url.startsWith('http')) return url;
+  return `${PAYLOAD_URL}${url}`;
+};
+---
+
+<section class="section experts-section">
+  <div class="container">
+    {title && <h2 class="section-title">{title}</h2>}
+    {subtitle && <p class="section-subtitle">{subtitle}</p>}
+    <div class="experts-grid">
+      {experts.map((expert) => (
+        <div class="expert-card">
+          <div class="expert-photo">
+            {expert.image && <img src={getFullUrl(expert.image.url)} alt={expert.name} loading="lazy" />}
+          </div>
+          <div class="expert-info">
+            <h3 class="expert-name">{expert.name}</h3>
+            <p class="expert-title">{expert.role}</p>
+          </div>
+          <div class="conversation-summary">
+            <p>{expert.bio}</p>
+            {expert.slug && <a href={`/team/${expert.slug}`} class="read-conversation">Read Full Conversation →</a>}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-title {
+    font-size: 42px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .section-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 60px;
+  }
+  .experts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 32px;
+  }
+  .expert-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 32px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    transition: all 0.3s ease;
+  }
+  .expert-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--primary);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+  }
+  .expert-photo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin: 0 auto;
+    border: 4px solid var(--border-color);
+  }
+  .expert-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .expert-name {
+    font-size: 22px;
+    text-align: center;
+  }
+  .expert-title {
+    font-size: 14px;
+    color: var(--text-secondary);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .conversation-summary {
+    flex: 1;
+  }
+  .read-conversation {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 14px;
+    display: inline-block;
+    margin-top: 12px;
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+interface Props {
+  quote: string;
+  author?: string;
+  title?: string;
+  image?: any;
+}
+
+const { quote, author, title, image } = Astro.props;
+---
+
+<section class="section quote-section">
+  <div class="container">
+    <div class="quote-content">
+      <blockquote class="leader-quote">
+        <p class="quote-text">"{quote}"</p>
+        {(author || title) && (
+          <footer class="quote-author">
+            <div class="author-info">
+              {author && <div class="author-name">{author}</div>}
+              {title && <div class="author-title">{title}</div>}
+            </div>
+          </footer>
+        )}
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<style>
+  .quote-section {
+    position: relative;
+    padding: 100px 0;
+    background: var(--bg-secondary);
+    overflow: hidden;
+  }
+  .quote-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: radial-gradient(circle at 15% 25%, rgba(0, 102, 204, 0.06) 0%, transparent 60%),
+      radial-gradient(circle at 85% 75%, rgba(153, 204, 51, 0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .quote-content {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .quote-text {
+    font-size: 32px;
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--text-primary);
+    font-style: italic;
+    text-align: center;
+  }
+  .quote-author {
+    margin-top: 32px;
+    text-align: center;
+  }
+  .author-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .author-title {
+    font-size: 16px;
+    color: var(--text-secondary);
+  }
+</style>

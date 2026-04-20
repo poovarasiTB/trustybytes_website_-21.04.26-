@@ -1,0 +1,85 @@
+---
+import { ensureHtml } from '../../utils/links';
+
+interface Props {
+  title: string;
+  description?: string;
+  primaryButtonLabel?: string;
+  primaryButtonLink?: string;
+  secondaryButtonLabel?: string;
+  secondaryButtonLink?: string;
+}
+
+const { 
+  title, 
+  description, 
+  primaryButtonLabel, 
+  primaryButtonLink, 
+  secondaryButtonLabel, 
+  secondaryButtonLink 
+} = Astro.props;
+---
+
+<section class="section">
+  <div class="container">
+    <div class="cta-box">
+      <h3>{title}</h3>
+      {description && <p>{description}</p>}
+      <div class="cta-buttons">
+        {primaryButtonLabel && <a href={ensureHtml(primaryButtonLink)} class="btn-primary">{primaryButtonLabel}</a>}
+        {secondaryButtonLabel && <a href={ensureHtml(secondaryButtonLink)} class="btn-secondary">{secondaryButtonLabel}</a>}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-box {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    padding: 60px 40px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(0, 102, 204, 0.2);
+  }
+  .cta-box h3 {
+    font-size: 36px;
+    margin-bottom: 16px;
+    color: #fff;
+  }
+  .cta-box p {
+    font-size: 20px;
+    margin-bottom: 32px;
+    opacity: 0.95;
+  }
+  .cta-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: #fff;
+    color: var(--primary);
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-weight: 700;
+    transition: all 0.3s ease;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .btn-secondary {
+    border: 2px solid #fff;
+    color: #fff;
+    padding: 12px 32px;
+    border-radius: 8px;
+    font-weight: 700;
+    transition: all 0.3s ease;
+  }
+  .btn-secondary:hover {
+    background: #fff;
+    color: var(--primary);
+  }
+</style>

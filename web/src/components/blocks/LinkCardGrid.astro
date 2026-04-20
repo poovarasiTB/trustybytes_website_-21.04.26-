@@ -1,0 +1,223 @@
+---
+import { PAYLOAD_URL } from '../../lib/payload';
+import { ensureHtml } from '../../utils/links';
+
+interface Props {
+  displayStyle?: string;
+  articleMode?: boolean;
+  cards: Array<{
+    meta?: string;
+    title: string;
+    description?: string;
+    link?: string;
+    overlayText?: string;
+    imageUrl?: string;
+    image?: any;
+  }>;
+}
+
+const { cards, displayStyle = 'cards', articleMode = false } = Astro.props;
+
+const getFullUrl = (url: string) => {
+  if (!url) return '';
+  if (url.startsWith('http')) return url;
+  return `${PAYLOAD_URL}${url}`;
+};
+
+const resolveImageSrc = (card: { imageUrl?: string; image?: any }) => {
+  if (card.imageUrl) return card.imageUrl;
+  if (card.image?.url) return getFullUrl(card.image.url);
+  return '';
+};
+
+const isPillars = displayStyle === 'pillars';
+---
+
+{isPillars ? (
+  /* ── Service Pillar cards (text-only with Learn More button) ── */
+  articleMode ? (
+    <div class="services-overview">
+      {cards.map((card) => {
+        const href = card.link ? ensureHtml(card.link) : undefined;
+        return (
+          <div class="service-pillar">
+            <h2>{card.title}</h2>
+            {card.description && <p>{card.description}</p>}
+            {href && <a href={href} class="btn-primary">{card.overlayText || 'Learn More'}</a>}
+          </div>
+        );
+      })}
+    </div>
+  ) : (
+    <section class="section">
+      <div class="container">
+        <div class="services-overview">
+          {cards.map((card) => {
+            const href = card.link ? ensureHtml(card.link) : undefined;
+            return (
+              <div class="service-pillar">
+                <h2>{card.title}</h2>
+                {card.description && <p>{card.description}</p>}
+                {href && <a href={href} class="btn-primary">{card.overlayText || 'Learn More'}</a>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )
+) : (
+  /* ── Image cards (default) ── */
+  <section class="section">
+    <div class="container">
+      <div class="card-grid">
+        {cards.map((card) => {
+          const imgSrc = resolveImageSrc(card);
+          const href = card.link ? ensureHtml(card.link) : undefined;
+          return (
+            <a class="card" href={href} aria-label={card.title}>
+              <div class="card-image">
+                {imgSrc && (
+                  <img 
+                    src={imgSrc}
+                    alt={card.image?.alt || card.title} 
+                    loading="lazy"
+                  />
+                )}
+                <div class="card-image-overlay">
+                  <div class="overlay-text">{card.overlayText || 'LEARN MORE'}</div>
+                </div>
+              </div>
+              <div class="card-content">
+                {card.meta && <span class="meta">{card.meta}</span>}
+                <h3>{card.title}</h3>
+                <div class="card-expanded">
+                  {card.description && <p>{card.description}</p>}
+                  {href && <span class="card-link">Read more →</span>}
+                </div>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 40px;
+  }
+  .card {
+    border: none;
+    border-radius: 0;
+    background: var(--card-bg);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    position: relative;
+    min-height: 400px;
+  }
+  .card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  }
+  .card-image {
+    width: 100%;
+    height: 260px;
+    overflow: hidden;
+    background: var(--bg-secondary);
+    position: relative;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    display: block;
+  }
+  .card-image-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.3);
+    transition: opacity 0.4s ease, background 0.4s ease;
+  }
+  .card:hover .card-image-overlay {
+    opacity: 0;
+  }
+  .overlay-text {
+    color: #fff;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    padding: 20px;
+    line-height: 1.2;
+  }
+  .card:hover .card-image {
+    opacity: 0;
+    transform: translateY(-100%);
+    height: 0;
+  }
+  .card-content {
+    padding: 32px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .meta {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .card-content h3 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+  .card:hover h3 {
+    color: var(--primary);
+  }
+  .card-expanded {
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: opacity 0.4s ease, max-height 0.4s ease;
+  }
+  .card:hover .card-expanded {
+    opacity: 1;
+    max-height: 300px;
+  }
+  .card-expanded p {
+    color: var(--text-secondary);
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 16px 0;
+  }
+  .card-link {
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .card-link:hover {
+    color: var(--accent);
+  }
+</style>

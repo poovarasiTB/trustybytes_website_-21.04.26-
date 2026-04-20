@@ -1,0 +1,77 @@
+---
+interface Props {
+  title?: string;
+  articleMode?: boolean;
+  features: Array<{
+    title: string;
+    description: string;
+    icon?: string;
+  }>;
+}
+
+const { title, features = [], articleMode = false } = Astro.props;
+---
+
+{articleMode ? (
+  <div class="article-block">
+    {title && <h2 class="article-section-title">{title}</h2>}
+    <div class="feature-grid">
+      {features.map((feature) => (
+        <div class="feature-item">
+          {feature.icon && <div class="feature-icon" set:html={feature.icon} />}
+          <h4>{feature.title}</h4>
+          <p>{feature.description}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+) : (
+  <section class="section">
+    <div class="container">
+      {title && <h2 class="section-title">{title}</h2>}
+      <div class="feature-grid">
+        {features.map((feature) => (
+          <div class="feature-item">
+            {feature.icon && <div class="feature-icon" set:html={feature.icon} />}
+            <h4>{feature.title}</h4>
+            <p>{feature.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .section-title {
+    text-align: center;
+    font-size: 36px;
+    margin-bottom: 48px;
+  }
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 32px;
+  }
+  .feature-item {
+    background: var(--bg-secondary);
+    padding: 32px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    transition: transform 0.3s ease;
+  }
+  .feature-item:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary);
+  }
+  .feature-item h4 {
+    font-size: 20px;
+    color: var(--primary);
+    margin-bottom: 12px;
+  }
+  .feature-item p {
+    font-size: 16px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+</style>

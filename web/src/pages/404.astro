@@ -1,0 +1,290 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="404 - Page Not Found">
+  <main class="error-page">
+    <div class="background-elements">
+      <div class="floating-circle circle-1"></div>
+      <div class="floating-circle circle-2"></div>
+      <div class="floating-circle circle-3"></div>
+      <div class="floating-circle circle-4"></div>
+    </div>
+    
+    <div class="container error-container">
+      <div class="error-visual">
+        <div class="glitch-wrapper">
+          <div class="error-code">404</div>
+        </div>
+        <div class="orbital-system">
+          <div class="orbit">
+            <div class="planet planet-1"></div>
+          </div>
+          <div class="orbit">
+            <div class="planet planet-2"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="error-text">
+        <h1 class="animate-in">Lost in Digital Space?</h1>
+        <p class="animate-in delay-1">The page you were looking for has slipped through the cracks of the byte-stream. Don't worry, even the best explorers get lost sometimes.</p>
+        
+        <div class="error-actions animate-in delay-2">
+          <a href="/" class="btn-primary">Back to Reality</a>
+          <a href="/services" class="btn-secondary">Explore Our Services</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .error-page {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 80px 0;
+    background: var(--bg-primary);
+  }
+
+  .background-elements {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .floating-circle {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.15;
+    animation: float 20s infinite ease-in-out;
+  }
+
+  .circle-1 {
+    width: 400px;
+    height: 400px;
+    background: var(--primary);
+    top: -100px;
+    right: -100px;
+  }
+
+  .circle-2 {
+    width: 300px;
+    height: 300px;
+    background: var(--accent);
+    bottom: -50px;
+    left: -50px;
+    animation-delay: -5s;
+  }
+
+  .circle-3 {
+    width: 250px;
+    height: 250px;
+    background: var(--primary);
+    top: 40%;
+    left: 10%;
+    animation-delay: -10s;
+  }
+
+  .circle-4 {
+    width: 200px;
+    height: 200px;
+    background: var(--accent);
+    bottom: 20%;
+    right: 15%;
+    animation-delay: -15s;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -50px) scale(1.1); }
+    66% { transform: translate(-20px, 20px) scale(0.9); }
+  }
+
+  .error-container {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 48px;
+    width: 100%;
+  }
+
+  .error-visual {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .error-code {
+    font-size: 151px;
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 10px 20px rgba(0, 102, 204, 0.2));
+    position: relative;
+    z-index: 2;
+    animation: pulse 4s infinite ease-in-out;
+  }
+
+  .error-page::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+      radial-gradient(var(--border-color) 1px, transparent 1px),
+      radial-gradient(var(--border-color) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-position: 0 0, 20px 20px;
+    opacity: 0.05;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 10px 20px rgba(0, 102, 204, 0.2)); }
+    50% { transform: scale(1.05); filter: drop-shadow(0 15px 30px rgba(153, 204, 51, 0.3)); }
+  }
+
+  /* Glitch Effect */
+  .error-code::before,
+  .error-code::after {
+    content: "404";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    opacity: 0.7;
+  }
+
+  .error-code::before {
+    left: 3px;
+    color: var(--primary);
+    -webkit-text-fill-color: var(--primary);
+    clip: rect(44px, 450px, 56px, 0);
+    animation: glitch-anim 5s infinite linear alternate-reverse;
+  }
+
+  .error-code::after {
+    left: -3px;
+    color: var(--accent);
+    -webkit-text-fill-color: var(--accent);
+    clip: rect(44px, 450px, 56px, 0);
+    animation: glitch-anim2 5s infinite linear alternate-reverse;
+  }
+
+  @keyframes glitch-anim {
+    0% { clip: rect(31px, 9999px, 94px, 0); }
+    20% { clip: rect(62px, 9999px, 42px, 0); }
+    40% { clip: rect(16px, 9999px, 78px, 0); }
+    60% { clip: rect(58px, 9999px, 86px, 0); }
+    80% { clip: rect(85px, 9999px, 33px, 0); }
+    100% { clip: rect(27px, 9999px, 91px, 0); }
+  }
+
+  @keyframes glitch-anim2 {
+    0% { clip: rect(65px, 9999px, 100px, 0); }
+    20% { clip: rect(22px, 9999px, 54px, 0); }
+    40% { clip: rect(82px, 9999px, 12px, 0); }
+    60% { clip: rect(42px, 9999px, 68px, 0); }
+    80% { clip: rect(11px, 9999px, 88px, 0); }
+    100% { clip: rect(77px, 9999px, 25px, 0); }
+  }
+
+  .orbital-system {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+  }
+
+  .orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border: 1px dashed var(--border-color);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .orbit:nth-child(1) { width: 100%; height: 100%; animation: rotate 15s linear infinite; }
+  .orbit:nth-child(2) { width: 70%; height: 70%; animation: rotate 10s linear infinite reverse; }
+
+  @keyframes rotate {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  .planet {
+    position: absolute;
+    border-radius: 50%;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .planet-1 { width: 20px; height: 20px; background: var(--primary); box-shadow: 0 0 15px var(--primary); }
+  .planet-2 { width: 12px; height: 12px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+  .error-text h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+    color: var(--text-primary);
+  }
+
+  .error-text p {
+    font-size: 20px;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  .error-actions {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+  }
+
+  .animate-in {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.8s forwards cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .delay-1 { animation-delay: 0.2s; }
+  .delay-2 { animation-delay: 0.4s; }
+
+  @keyframes fadeInUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .error-code { font-size: 80px; }
+    .error-visual { width: 200px; height: 200px; }
+    .error-text h1 { font-size: 32px; }
+    .error-text p { font-size: 18px; }
+    .error-actions { flex-direction: column; width: 100%; max-width: 300px; margin: 0 auto; }
+  }
+</style>

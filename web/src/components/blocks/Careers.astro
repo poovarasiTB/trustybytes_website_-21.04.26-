@@ -1,0 +1,156 @@
+---
+import { PAYLOAD_URL } from '../../lib/payload';
+
+interface Props {
+  title: string;
+  description?: string;
+  highlights?: Array<{
+    title: string;
+    description?: string;
+    icon?: string;
+  }>;
+  image?: any;
+  primaryButtonLabel?: string;
+  primaryButtonLink?: string;
+  secondaryButtonLabel?: string;
+  secondaryButtonLink?: string;
+}
+
+const { 
+  title, 
+  description, 
+  highlights = [], 
+  image,
+  primaryButtonLabel,
+  primaryButtonLink,
+  secondaryButtonLabel,
+  secondaryButtonLink
+} = Astro.props;
+
+const getFullUrl = (url: string) => {
+  if (!url) return '';
+  if (url.startsWith('http')) return url;
+  return `${PAYLOAD_URL}${url}`;
+};
+---
+
+<section class="section careers-section">
+  <div class="container">
+    <div class="careers-content">
+      <div class="careers-text">
+        <h2 class="careers-title">{title}</h2>
+        {description && <p class="careers-description">{description}</p>}
+        {highlights.length > 0 && (
+          <div class="careers-highlights">
+            {highlights.map((h) => (
+              <div class="highlight-item">
+                {h.icon ? (
+                  <div set:html={h.icon} class="icon-wrapper" />
+                ) : (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                )}
+                <div>
+                  <h4>{h.title}</h4>
+                  {h.description && <p>{h.description}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        <div class="careers-cta">
+          {primaryButtonLabel && <a href={primaryButtonLink} class="btn-primary">{primaryButtonLabel}</a>}
+          {secondaryButtonLabel && <a href={secondaryButtonLink} class="btn-secondary">{secondaryButtonLabel}</a>}
+        </div>
+      </div>
+      <div class="careers-image">
+        {image && <img src={getFullUrl(image.url)} alt={image.alt || title} loading="lazy" />}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .careers-section {
+    padding: 100px 0;
+    background: var(--bg-secondary);
+    position: relative;
+    overflow: hidden;
+  }
+  .careers-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+  .careers-title {
+    font-size: 42px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+  .careers-description {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+  }
+  .careers-highlights {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+  .highlight-item {
+    display: flex;
+    gap: 16px;
+  }
+  .icon-wrapper {
+    flex-shrink: 0;
+    color: var(--primary);
+  }
+  .highlight-item h4 {
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+  .highlight-item p {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .careers-cta {
+    display: flex;
+    gap: 16px;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .btn-secondary {
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    padding: 12px 32px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .careers-image {
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+  }
+  .careers-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 968px) {
+    .careers-content {
+      grid-template-columns: 1fr;
+    }
+    .careers-image {
+      order: -1;
+    }
+  }
+</style>

@@ -1,0 +1,523 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getInsights } from '../../lib/payload';
+import { PAYLOAD_URL } from '../../lib/payload';
+
+export async function getStaticPaths() {
+  try {
+    const insights = await getInsights() || [];
+
+    // Get unique categories
+    const categories = [...new Set(insights.flatMap((i: any) => i.category || []))];
+    
+    return [
+      { params: {} },
+      ...categories.map((category) => ({
+        params: { category },
+        props: { 
+          insights: insights.filter((i: any) => i.category?.includes(category) && i.status === 'published'),
+          activeCategory: category 
+        },
+      })),
+    ];
+  } catch (error) {
+    console.error('Error generating insight paths:', error);
+    return [];
+  }
+}
+
+const { category } = Astro.params;
+let { insights, activeCategory } = Astro.props;
+
+// Fallback fetch if needed
+if (!insights) {
+  const url = new URL(`${PAYLOAD_URL}/api/insights`);
+  url.searchParams.set('where[status][equals]', 'published');
+  url.searchParams.set('limit', '1000');
+  
+  if (category) {
+    url.searchParams.set('where[category][contains]', category);
+  }
+  
+  const res = await fetch(url.toString());
+  const data = await res.json();
+  insights = data.docs || [];
+  activeCategory = category;
+}
+
+// Sort by published date
+insights.sort((a: any, b: any) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+
+const getFullUrl = (url: string) => {
+  if (!url) return '';
+  if (url.startsWith('http')) return url;
+  return `${PAYLOAD_URL}${url}`;
+};
+
+// Category display names
+const categoryNames: Record<string, string> = {
+  'engineering-architecture': 'Engineering & Architecture',
+  'ai-automation': 'AI & Automation',
+  'cloud-devops-reliability': 'Cloud, DevOps & Reliability',
+  'product-mvp-thinking': 'Product & MVP Thinking',
+  'delivery-operations': 'Delivery & Operations',
+  'agile-digital-engineering': 'Agile Digital Engineering',
+  'digital-reliability': 'Digital Reliability',
+  'launchpad': 'Launchpad',
+};
+
+// Format date
+const formatDate = (dateString: string) => {
+  return new Date(dateString).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+};
+---
+
+<Layout title="Insights & Blog" description="Expert perspectives on engineering, AI, cloud, and product development">
+  <main class="insights-page">
+    <!-- Hero -->
+    <section class="insights-hero">
+      <div class="container">
+        <h1>Insights & Blog</h1>
+        <p class="lead">Expert perspectives, technical deep-dives, and industry trends from the Trusty Bytes team</p>
+      </div>
+    </section>
+
+    <!-- Category Filter -->
+    <section class="insights-filter">
+      <div class="container">
+        <nav class="category-nav">
+          <a href="/insights" class={`category-link ${!activeCategory ? 'active' : ''}`}>All Articles</a>
+          {Object.entries(categoryNames).map(([slug, name]) => (
+            <a href={`/insights/${slug}`} class={`category-link ${activeCategory === slug ? 'active' : ''}`}>
+              {name}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </section>
+
+    <!-- Featured Article -->
+    {insights.length > 0 && insights[0].featured && (
+      <section class="featured-section">
+        <div class="container">
+          <a href={`/insights/${insights[0].slug}`} class="featured-card">
+            {insights[0].featuredImage && (
+              <div class="featured-image">
+                <img src={getFullUrl(insights[0].featuredImage.url)} alt={insights[0].featuredImage.alt || insights[0].title} />
+              </div>
+            )}
+            <div class="featured-content">
+              <span class="featured-label">Featured</span>
+              <h2>{insights[0].title}</h2>
+              {insights[0].excerpt && <p>{insights[0].excerpt}</p>}
+              <div class="featured-meta">
+                {insights[0].author && (
+                  <span class="author">By {insights[0].author.name}</span>
+                )}
+                <span class="date">{formatDate(insights[0].publishedAt)}</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </section>
+    )}
+
+    <!-- Articles Grid -->
+    <section class="insights-section">
+      <div class="container">
+        {activeCategory && (
+          <div class="section-header">
+            <h2>{categoryNames[activeCategory] || activeCategory}</h2>
+            <a href="/insights" class="clear-filter">Clear filter →</a>
+          </div>
+        )}
+        
+        {insights.length === 0 ? (
+          <div class="no-results">
+            <h2>No articles found</h2>
+            <p>Check back soon for new content</p>
+          </div>
+        ) : (
+          <div class="insights-grid">
+            {insights.map((insight: any) => (
+              <a href={`/insights/${insight.slug}`} class="insight-card">
+                {insight.featuredImage && (
+                  <div class="card-image">
+                    <img src={getFullUrl(insight.featuredImage.url)} alt={insight.featuredImage.alt || insight.title} />
+                  </div>
+                )}
+                <div class="card-content">
+                  <div class="card-meta">
+                    {insight.category?.slice(0, 2).map((cat: string) => (
+                      <span class="category-tag">{categoryNames[cat] || cat}</span>
+                    ))}
+                  </div>
+                  <h3>{insight.title}</h3>
+                  {insight.excerpt && <p>{insight.excerpt}</p>}
+                  <div class="card-footer">
+                    {insight.author && (
+                      <span class="author">By {insight.author.name}</span>
+                    )}
+                    <span class="date">{formatDate(insight.publishedAt)}</span>
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- Subscribe CTA -->
+    <section class="subscribe-section">
+      <div class="container">
+        <div class="subscribe-box">
+          <h2>Stay Updated</h2>
+          <p>Get the latest insights delivered to your inbox</p>
+          <form class="subscribe-form">
+            <input type="email" placeholder="Enter your email" required />
+            <button type="submit" class="btn-primary">Subscribe</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .insights-page {
+    min-height: 100vh;
+  }
+
+  .insights-hero {
+    padding: 120px 0 80px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+  }
+
+  .insights-hero h1 {
+    font-size: 56px;
+    margin-bottom: 24px;
+  }
+
+  .lead {
+    font-size: 20px;
+    max-width: 700px;
+    opacity: 0.95;
+  }
+
+  .insights-filter {
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    position: sticky;
+    top: 72px;
+    z-index: 100;
+  }
+
+  .category-nav {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .category-link {
+    padding: 8px 16px;
+    background: var(--bg-secondary);
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+  }
+
+  .category-link:hover,
+  .category-link.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .featured-section {
+    padding: 60px 0;
+  }
+
+  .featured-card {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 60px;
+    background: var(--card-bg);
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+  }
+
+  .featured-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    transform: translateY(-4px);
+  }
+
+  .featured-image {
+    height: 100%;
+    min-height: 400px;
+    overflow: hidden;
+  }
+
+  .featured-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .featured-content {
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .featured-label {
+    display: inline-block;
+    padding: 6px 12px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    width: fit-content;
+  }
+
+  .featured-content h2 {
+    font-size: 36px;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+
+  .featured-content p {
+    font-size: 16px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .featured-meta {
+    display: flex;
+    gap: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .insights-section {
+    padding: 60px 0;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+
+  .section-header h2 {
+    font-size: 32px;
+  }
+
+  .clear-filter {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 80px 0;
+  }
+
+  .no-results h2 {
+    font-size: 32px;
+    margin-bottom: 16px;
+  }
+
+  .no-results p {
+    font-size: 18px;
+    color: var(--text-secondary);
+  }
+
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 40px;
+  }
+
+  .insight-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .insight-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  }
+
+  .card-image {
+    height: 220px;
+    overflow: hidden;
+    background: var(--bg-secondary);
+  }
+
+  .card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .insight-card:hover .card-image img {
+    transform: scale(1.05);
+  }
+
+  .card-content {
+    padding: 32px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .category-tag {
+    padding: 6px 12px;
+    background: var(--bg-secondary);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .card-content h3 {
+    font-size: 22px;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+
+  .card-content p {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .subscribe-section {
+    padding: 80px 0;
+    background: var(--bg-secondary);
+  }
+
+  .subscribe-box {
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 48px;
+    background: var(--card-bg);
+    border-radius: 24px;
+    border: 1px solid var(--border-color);
+  }
+
+  .subscribe-box h2 {
+    font-size: 36px;
+    margin-bottom: 16px;
+  }
+
+  .subscribe-box p {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+  }
+
+  .subscribe-form {
+    display: flex;
+    gap: 12px;
+  }
+
+  .subscribe-form input {
+    flex: 1;
+    padding: 16px 20px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    font-size: 16px;
+    color: var(--text-primary);
+  }
+
+  .subscribe-form input:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.1);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px 32px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    color: #000;
+  }
+
+  @media (max-width: 968px) {
+    .insights-hero h1 {
+      font-size: 42px;
+    }
+
+    .featured-card {
+      grid-template-columns: 1fr;
+    }
+
+    .featured-image {
+      min-height: 250px;
+    }
+
+    .insights-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .subscribe-form {
+      flex-direction: column;
+    }
+  }
+</style>

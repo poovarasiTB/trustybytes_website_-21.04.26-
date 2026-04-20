@@ -1,0 +1,267 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getServices } from '../../lib/payload';
+import { PAYLOAD_URL } from '../../lib/payload';
+
+export async function getStaticPaths() {
+  // Get all services
+  const allServices = await getServices() || [];
+
+  return [
+    { params: {}, props: { allServices } },
+  ];
+}
+
+const { allServices } = Astro.props;
+const safeCategories = allServices || [];
+
+const getFullUrl = (url: string) => {
+  if (!url) return '';
+  if (url.startsWith('http')) return url;
+  return `${PAYLOAD_URL}${url}`;
+};
+
+const seoTitle = 'Our Services | Trusty Bytes';
+const seoDescription = 'Enterprise-grade digital solutions: Agile Digital Engineering, Digital Reliability Services, and Launchpad Product Studio';
+const seoKeywords = 'digital services, software development, cloud services, product engineering, IT consulting, digital transformation';
+---
+
+<Layout 
+  title={seoTitle}
+  description={seoDescription}
+  keywords={seoKeywords}
+  image="/assets/img/services-og.png"
+  imageAlt="Trusty Bytes Services"
+  type="website"
+>
+  <main class="services-page animate-on-scroll">
+    <!-- Hero -->
+    <section class="services-hero">
+      <div class="container">
+        <h1>What We Enable</h1>
+        <p class="lead">Comprehensive digital solutions across engineering, reliability, and product innovation</p>
+      </div>
+    </section>
+
+    <!-- Category Filter -->
+    <section class="services-filter">
+      <div class="container">
+        <nav class="category-nav">
+          <a href="/services" class="category-link active">All Services</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Services Grid -->
+    <section class="services-section">
+      <div class="container">
+        <div class="services-grid">
+          {safeCategories.map((service: any) => (
+            <a href={`/services/${service.slug}`} class="service-card">
+              {service.heroImage && (
+                <div class="service-image">
+                  <img src={getFullUrl(service.heroImage.url)} alt={service.heroImage.alt || service.title} />
+                </div>
+              )}
+              <div class="service-content">
+                <h3>{service.title}</h3>
+                {service.shortDescription && <p>{service.shortDescription}</p>}
+                <span class="service-link">Learn more →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="services-cta">
+      <div class="container">
+        <h2>Need Help Choosing?</h2>
+        <p>Our experts can help you find the right solution for your needs</p>
+        <a href="/contact" class="btn-primary">Talk to an Expert</a>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .services-page {
+    min-height: 100vh;
+  }
+
+  .services-hero {
+    padding: 120px 0 80px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+  }
+
+  .services-hero h1 {
+    font-size: 56px;
+    margin-bottom: 24px;
+  }
+
+  .lead {
+    font-size: 20px;
+    max-width: 700px;
+    opacity: 0.95;
+  }
+
+  .services-filter {
+    padding: 40px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .category-nav {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .category-link {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+  }
+
+  .category-link:hover {
+    color: var(--primary);
+    background: var(--bg-secondary);
+  }
+
+  .category-link.active {
+    color: #fff;
+    background: var(--primary);
+  }
+
+  .services-section {
+    padding: 80px 0;
+  }
+
+  .category-group {
+    margin-bottom: 80px;
+  }
+
+  .category-title {
+    font-size: 36px;
+    margin-bottom: 40px;
+    color: var(--text-primary);
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 32px;
+  }
+
+  .service-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .service-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  }
+
+  .service-image {
+    height: 220px;
+    overflow: hidden;
+    background: var(--bg-secondary);
+  }
+
+  .service-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .service-card:hover .service-image img {
+    transform: scale(1.05);
+  }
+
+  .service-content {
+    padding: 32px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .service-content h3 {
+    font-size: 24px;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+  }
+
+  .service-content p {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    flex: 1;
+  }
+
+  .service-link {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .services-cta {
+    padding: 100px 0;
+    text-align: center;
+    background: var(--bg-secondary);
+  }
+
+  .services-cta h2 {
+    font-size: 42px;
+    margin-bottom: 16px;
+  }
+
+  .services-cta p {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    padding: 16px 40px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 18px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    color: #000;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  }
+
+  @media (max-width: 968px) {
+    .services-hero h1 {
+      font-size: 42px;
+    }
+
+    .category-nav {
+      gap: 16px;
+    }
+
+    .services-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

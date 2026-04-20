@@ -1,0 +1,511 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { PAYLOAD_URL } from '../../lib/payload';
+
+export async function getStaticPaths() {
+  try {
+    const res = await fetch(`${PAYLOAD_URL}/api/case-studies?limit=1000`);
+    const data = await res.json();
+    
+    return data.docs.map((cs: any) => ({
+      params: { slug: cs.slug },
+      props: { cs },
+    }));
+  } catch (error) {
+    console.error('Error generating case study paths:', error);
+    return [];
+  }
+}
+
+const { slug } = Astro.params;
+const { cs: caseStudy } = Astro.props;
+
+// Fallback fetch if needed
+const caseStudyData = caseStudy || await fetch(`${PAYLOAD_URL}/api/case-studies?where[slug][equals]=${slug}`).then(r => r.json()).then(d => d.docs[0]);
+
+if (!caseStudyData) {
+  Astro.status(404);
+}
+
+const getFullUrl = (url: string) => {
+  if (!url) return '';
+  if (url.startsWith('http')) return url;
+  return `${PAYLOAD_URL}${url}`;
+};
+
+// Category display names
+const categoryNames: Record<string, string> = {
+  'banking-financial-services': 'Banking & Financial Services',
+  'fintech-payments': 'Fintech & Payments',
+  'healthcare-medical-devices': 'Healthcare & Medical Devices',
+  'telecom': 'Telecom',
+  'electric-vehicles-mobility': 'Electric Vehicles & Mobility',
+  'retail-ecommerce': 'Retail & E-Commerce',
+  'digital-signage-media': 'Digital Signage & Media',
+  'supply-chain-procurement': 'Supply Chain & Procurement',
+  'marketing-technology': 'Marketing Technology',
+  'agile-digital-engineering': 'Agile Digital Engineering',
+  'digital-reliability': 'Digital Reliability Services',
+  'launchpad': 'Launchpad Product Studio',
+};
+---
+
+<Layout title={caseStudyData.title} description={caseStudyData.seoDescription || `Case study: ${caseStudyData.title}`}>
+  <article class="case-study-detail">
+    <!-- Hero -->
+    <section class="cs-hero">
+      <div class="container">
+        <div class="cs-hero-content">
+          <div class="cs-breadcrumb">
+            <a href="/case-studies">Case Studies</a>
+            <span>/</span>
+            <span>{caseStudyData.client}</span>
+          </div>
+          <h1>{caseStudyData.title}</h1>
+          
+          <div class="cs-hero-meta">
+            {caseStudyData.clientLogo && (
+              <div class="client-info">
+                <img src={getFullUrl(caseStudyData.clientLogo.url)} alt={caseStudyData.client} class="client-logo" />
+                <span class="client-name">{caseStudyData.client}</span>
+              </div>
+            )}
+            {!caseStudyData.clientLogo && (
+              <div class="client-info">
+                <span class="client-name">{caseStudyData.client}</span>
+              </div>
+            )}
+            
+            <div class="cs-tags">
+              {caseStudyData.industry?.map((ind: string) => (
+                <span class="tag">{categoryNames[ind] || ind}</span>
+              ))}
+              {caseStudyData.service?.map((srv: string) => (
+                <span class="tag service">{categoryNames[srv] || srv}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+        
+        {caseStudyData.heroImage && (
+          <div class="cs-hero-image">
+            <img src={getFullUrl(caseStudyData.heroImage.url)} alt={caseStudyData.heroImage.alt || caseStudyData.title} />
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- Challenge Section -->
+    <section class="cs-section challenge-section">
+      <div class="container">
+        <div class="section-grid">
+          <div class="section-label">
+            <span class="label-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 16v-4M12 8h.01"/>
+              </svg>
+            </span>
+            <span class="label-text">The Challenge</span>
+          </div>
+          <div class="section-content" set:html={caseStudyData.challenge} />
+        </div>
+      </div>
+    </section>
+
+    <!-- Solution Section -->
+    <section class="cs-section solution-section">
+      <div class="container">
+        <div class="section-grid">
+          <div class="section-label">
+            <span class="label-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+              </svg>
+            </span>
+            <span class="label-text">The Solution</span>
+          </div>
+          <div class="section-content" set:html={caseStudyData.solution} />
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    {caseStudyData.results && caseStudyData.results.length > 0 && (
+      <section class="cs-section results-section">
+        <div class="container">
+          <div class="section-grid">
+            <div class="section-label">
+              <span class="label-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+              </span>
+              <span class="label-text">Results & Impact</span>
+            </div>
+            <div class="results-grid">
+              {caseStudyData.results.map((result: any) => (
+                <div class="result-card">
+                  <span class="result-value">{result.value}</span>
+                  <span class="result-metric">{result.metric}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Technologies Section -->
+    {caseStudyData.technologies && caseStudyData.technologies.length > 0 && (
+      <section class="cs-section technologies-section">
+        <div class="container">
+          <h2 class="section-title">Technologies Used</h2>
+          <div class="tech-grid">
+            {caseStudyData.technologies.map((tech: any) => (
+              <div class="tech-item">
+                <span class="tech-name">{tech.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Related Case Studies -->
+    {caseStudyData.relatedCaseStudies && caseStudyData.relatedCaseStudies.length > 0 && (
+      <section class="cs-section related-section">
+        <div class="container">
+          <h2 class="section-title">Related Case Studies</h2>
+          <div class="cs-grid">
+            {caseStudyData.relatedCaseStudies.map((related: any) => (
+              <a href={`/case-studies/${related.slug}`} class="cs-card">
+                <h3>{related.title}</h3>
+                <p>{related.client}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- CTA Section -->
+    <section class="cs-cta">
+      <div class="container">
+        <h2>Ready to Achieve Similar Results?</h2>
+        <p>Let's discuss how we can help your organization succeed</p>
+        <a href="/contact" class="btn-primary">Get in Touch</a>
+      </div>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .case-study-detail {
+    min-height: 100vh;
+  }
+
+  .cs-hero {
+    padding: 120px 0 80px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+  }
+
+  .cs-hero .container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .cs-breadcrumb {
+    display: flex;
+    gap: 8px;
+    font-size: 14px;
+    margin-bottom: 24px;
+    opacity: 0.9;
+  }
+
+  .cs-breadcrumb a {
+    color: #fff;
+  }
+
+  .cs-breadcrumb span:last-child {
+    color: var(--accent);
+  }
+
+  .cs-hero h1 {
+    font-size: 48px;
+    margin-bottom: 32px;
+    line-height: 1.2;
+  }
+
+  .cs-hero-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .client-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .client-logo {
+    height: 50px;
+    width: auto;
+    object-fit: contain;
+    background: rgba(255,255,255,0.1);
+    padding: 8px 16px;
+    border-radius: 8px;
+  }
+
+  .client-name {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .cs-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    padding: 6px 12px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .tag.service {
+    background: rgba(153, 204, 51, 0.3);
+    color: var(--accent);
+  }
+
+  .cs-hero-image {
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+
+  .cs-hero-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cs-section {
+    padding: 80px 0;
+  }
+
+  .section-grid {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 60px;
+  }
+
+  .section-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .label-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .label-text {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .section-content {
+    font-size: 18px;
+    line-height: 1.7;
+  }
+
+  .section-content :global(h2) {
+    font-size: 32px;
+    margin: 48px 0 24px;
+  }
+
+  .section-content :global(h3) {
+    font-size: 24px;
+    margin: 32px 0 16px;
+  }
+
+  .section-content :global(p) {
+    margin-bottom: 24px;
+  }
+
+  .section-content :global(ul),
+  .section-content :global(ol) {
+    margin: 24px 0;
+    padding-left: 24px;
+  }
+
+  .section-content :global(li) {
+    margin-bottom: 12px;
+  }
+
+  .results-section {
+    background: var(--bg-secondary);
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 32px;
+    margin-top: 40px;
+  }
+
+  .result-card {
+    text-align: center;
+    padding: 32px;
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+  }
+
+  .result-value {
+    display: block;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .result-metric {
+    display: block;
+    font-size: 16px;
+    color: var(--text-secondary);
+  }
+
+  .section-title {
+    font-size: 36px;
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .tech-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .tech-item {
+    padding: 12px 24px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+  }
+
+  .related-section {
+    background: var(--bg-secondary);
+  }
+
+  .cs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 32px;
+  }
+
+  .cs-card {
+    background: var(--card-bg);
+    padding: 32px;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+  }
+
+  .cs-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+  }
+
+  .cs-card h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+    color: var(--primary);
+  }
+
+  .cs-card p {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .cs-cta {
+    padding: 100px 0;
+    text-align: center;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+  }
+
+  .cs-cta h2 {
+    font-size: 42px;
+    margin-bottom: 16px;
+  }
+
+  .cs-cta p {
+    font-size: 20px;
+    margin-bottom: 32px;
+    opacity: 0.95;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    background: #fff;
+    color: var(--primary);
+    padding: 16px 40px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 18px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    color: #000;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+
+  @media (max-width: 968px) {
+    .cs-hero .container {
+      grid-template-columns: 1fr;
+    }
+
+    .cs-hero h1 {
+      font-size: 36px;
+    }
+
+    .section-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    .label-icon {
+      width: 48px;
+      height: 48px;
+    }
+  }
+</style>

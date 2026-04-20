@@ -1,0 +1,73 @@
+---
+import Hero from './Hero.astro';
+import LinkCardGrid from './LinkCardGrid.astro';
+import Quote from './Quote.astro';
+import ExpertsGrid from './ExpertsGrid.astro';
+import Careers from './Careers.astro';
+import FeatureGrid from './FeatureGrid.astro';
+import ProcessSteps from './ProcessSteps.astro';
+import FAQ from './FAQ.astro';
+import CTA from './CTA.astro';
+import RichText from './RichText.astro';
+import StatsGrid from './StatsGrid.astro';
+import ContactForm from '../ContactForm.astro';
+
+interface Props {
+  layout: any[];
+}
+
+const { layout = [] } = Astro.props;
+
+// Article mode: first block is a content-hero (inner page, no metaText / gradient)
+const firstBlock = layout[0];
+const isArticlePage = firstBlock?.blockType === 'hero' && !firstBlock?.metaText;
+
+// Blocks that support articleMode inline rendering (no section wrapper)
+const articleModeBlocks = new Set(['featureGrid', 'processSteps', 'richText', 'faq', 'statsGrid', 'linkCardGrid']);
+
+const componentMap: any = {
+  hero: Hero,
+  linkCardGrid: LinkCardGrid,
+  quote: Quote,
+  expertsGrid: ExpertsGrid,
+  careers: Careers,
+  featureGrid: FeatureGrid,
+  processSteps: ProcessSteps,
+  faq: FAQ,
+  cta: CTA,
+  richText: RichText,
+  statsGrid: StatsGrid,
+  contactForm: ContactForm,
+};
+---
+
+{isArticlePage ? (
+  <>
+    <section class="section">
+      <div class="container">
+        <!-- Hero (content-hero) rendered inline inside the container -->
+        <Hero {...firstBlock} />
+        <!-- Content body: all non-CTA blocks flow here without section wrappers -->
+        <div class="content-body">
+          {layout.slice(1).filter((b: any) => b.blockType !== 'cta').map((block: any) => {
+            const Component = componentMap[block.blockType];
+            if (!Component) return null;
+            const props = articleModeBlocks.has(block.blockType)
+              ? { ...block, articleMode: true }
+              : block;
+            return <Component {...props} />;
+          })}
+        </div>
+      </div>
+    </section>
+    <!-- CTA always gets its own full-width section with gradient background -->
+    {layout.filter((b: any) => b.blockType === 'cta').map((block: any) => (
+      <CTA {...block} />
+    ))}
+  </>
+) : (
+  layout.map((block: any) => {
+    const Component = componentMap[block.blockType];
+    return Component ? <Component {...block} /> : null;
+  })
+)}

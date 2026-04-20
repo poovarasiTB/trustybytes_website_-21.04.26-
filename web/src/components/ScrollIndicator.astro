@@ -1,0 +1,28 @@
+---
+---
+<div class="scroll-indicator">
+  <div class="scroll-dot"></div>
+  <div class="scroll-dot"></div>
+  <div class="scroll-dot"></div>
+</div>
+
+<script is:inline>
+  const dots = document.querySelectorAll('.scroll-dot');
+  const sections = document.querySelectorAll('section');
+
+  function updateScrollIndicator() {
+    let current = 0;
+    sections.forEach((section, index) => {
+      const top = section.offsetTop;
+      if (window.scrollY >= top - 150) {
+        current = index % dots.length;
+      }
+    });
+    dots.forEach((dot, index) => {
+      dot.classList.toggle('active', index === current);
+    });
+  }
+
+  window.addEventListener('scroll', updateScrollIndicator);
+  updateScrollIndicator();
+</script>
