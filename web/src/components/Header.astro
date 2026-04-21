@@ -1,23 +1,20 @@
 ---
 import Navigation from './Navigation.astro';
+
+interface Props {
+  logoUrl?: string;
+  logoAlt?: string;
+}
+
+const { logoUrl = '/assets/img/logo.png', logoAlt = 'Trusty Bytes' } = Astro.props;
 ---
 <header class="site-header">
   <div class="container header-inner">
-    <div class="logo"><a href="/"><img src="/assets/img/logo.png" alt="Trusty Bytes"/></a></div>
+    <div class="logo"><a href="/"><img src={logoUrl} alt={logoAlt}/></a></div>
     <nav>
       <Navigation location="main-header" />
     </nav>
     <div class="header-actions">
-      <a
-        href={`${import.meta.env.PAYLOAD_URL || 'http://localhost:3000'}/admin`}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="admin-dashboard-link"
-        title="Open CMS Admin Dashboard"
-      >
-        <span class="admin-dashboard-icon">⚙️</span>
-        <span class="admin-dashboard-text">Dashboard</span>
-      </a>
       <div class="theme-toggle-container">
         <button class="theme-toggle" aria-label="Toggle theme" title="Toggle dark/light theme">
           <span class="theme-toggle-slider"></span>

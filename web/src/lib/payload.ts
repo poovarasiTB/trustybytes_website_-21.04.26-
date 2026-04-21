@@ -9,8 +9,11 @@ export async function fetchFromPayload(path: string, options: { cache?: boolean;
     const cacheKey = path;
     const cached = cache.get(cacheKey);
     
-    // Return cached data if available and not expired
-    if (options.cache !== false && cached && (Date.now() - cached.timestamp < CACHE_TTL)) {
+    // Disable caching during development to see changes immediately
+    const isDev = import.meta.env.DEV;
+    
+    // Return cached data if available and not expired (only in production)
+    if (!isDev && options.cache !== false && cached && (Date.now() - cached.timestamp < CACHE_TTL)) {
         return cached.data;
     }
     
@@ -27,8 +30,8 @@ export async function fetchFromPayload(path: string, options: { cache?: boolean;
         
         const data = await res.json();
         
-        // Cache successful responses
-        if (options.cache !== false) {
+        // Cache successful responses (only in production)
+        if (!isDev && options.cache !== false) {
             cache.set(cacheKey, { data, timestamp: Date.now() });
         }
         
@@ -86,6 +89,11 @@ export async function getNavigations() {
 
 export async function getNavigationByLocation(location: string, signal?: AbortSignal) {
     const data = await fetchFromPayload(`navigations?where[location][equals]=${location}&limit=1`, { cache: true, signal });
+    return data?.docs[0] || null;
+}
+
+export async function getSiteConfig() {
+    const data = await fetchFromPayload('site-config?limit=1', { cache: true });
     return data?.docs[0] || null;
 }
 

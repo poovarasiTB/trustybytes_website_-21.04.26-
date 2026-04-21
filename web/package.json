@@ -14,6 +14,7 @@
     "sync:submissions": "node scripts/sync-submissions.js"
   },
   "dependencies": {
+    "@astrojs/node": "^10.0.5",
     "astro": "^6.1.4"
   }
 }

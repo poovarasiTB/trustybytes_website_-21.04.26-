@@ -5,7 +5,10 @@ import Footer from '../components/Footer.astro';
 import Chatbot from '../components/Chatbot.astro';
 import ScrollIndicator from '../components/ScrollIndicator.astro';
 import ScrollToTop from '../components/ScrollToTop.astro';
-import { getNavigationByLocation } from '../lib/payload';
+import { getNavigationByLocation, getSiteConfig } from '../lib/payload';
+
+// Fetch site configuration
+const siteConfig = await getSiteConfig();
 
 // Prefetch all navigation locations in parallel so the in-process cache is
 // populated before individual Navigation components request them sequentially.
@@ -35,12 +38,12 @@ interface Props {
 
 const { 
 	title, 
-	description = "Enterprise-Grade Digital Solutions",
-	keywords,
-	image = '/assets/img/og-main.png',
-	imageAlt = 'Trusty Bytes',
+	description = siteConfig?.siteDescription || "Enterprise-Grade Digital Solutions",
+	keywords = siteConfig?.seo?.defaultKeywords,
+	image = siteConfig?.seo?.ogImage?.url || '/assets/img/og-main.png',
+	imageAlt = siteConfig?.logoAlt || 'Trusty Bytes',
 	canonical,
-	author = 'Trusty Bytes',
+	author = siteConfig?.siteName || 'Trusty Bytes',
 	publishedTime,
 	modifiedTime,
 	section,
@@ -49,6 +52,12 @@ const {
 	twitterCard = 'summary_large_image',
 	type = 'website'
 } = Astro.props;
+
+const siteName = siteConfig?.siteName || 'Trusty Bytes';
+const tagline = siteConfig?.tagline || '';
+const cmsUrl = import.meta.env.PAYLOAD_URL || 'http://localhost:3000';
+const logoUrl = siteConfig?.logo?.url ? `${cmsUrl}${siteConfig.logo.url}` : '/assets/img/logo.png';
+const faviconUrl = siteConfig?.favicon?.url ? `${cmsUrl}${siteConfig.favicon.url}` : '/favicon.svg';
 
 const siteUrl = 'https://www.trustybytes.com';
 const fullImage = image.startsWith('http') ? image : `${siteUrl}${image}`;
@@ -60,14 +69,14 @@ const canonicalUrl = canonical || Astro.url?.href;
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" type="image/svg+xml" href={faviconUrl} />
 		<link rel="canonical" href={canonicalUrl} />
 		<meta name="generator" content={Astro.generator} />
 		
 		<!-- Primary Meta Tags -->
-		<title>{title} | Trusty Bytes</title>
-		<meta name="title" content={`${title} | Trusty Bytes`} />
-		<meta name="description" content={description} />
+		<title>{title} | {siteName}</title>
+		<meta name="title" content={`${title} | ${siteName}`} />
+		<meta name="description" content={tagline ? `${tagline} - ${description}` : description} />
 		{keywords && <meta name="keywords" content={keywords} />}
 		<meta name="author" content={author} />
 		<meta name="robots" content={noIndex ? 'noindex, nofollow' : 'index, follow'} />
@@ -75,13 +84,13 @@ const canonicalUrl = canonical || Astro.url?.href;
 		<!-- Open Graph / Facebook -->
 		<meta property="og:type" content={type} />
 		<meta property="og:url" content={canonicalUrl} />
-		<meta property="og:title" content={`${title} | Trusty Bytes`} />
+		<meta property="og:title" content={`${title} | ${siteName}`} />
 		<meta property="og:description" content={description} />
 		<meta property="og:image" content={fullImage} />
 		<meta property="og:image:alt" content={imageAlt} />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:site_name" content="Trusty Bytes" />
+		<meta property="og:site_name" content={siteName} />
 		<meta property="og:locale" content="en_US" />
 		{section && <meta property="article:section" content={section} />}
 		{publishedTime && <meta property="article:published_time" content={publishedTime} />}
@@ -91,7 +100,7 @@ const canonicalUrl = canonical || Astro.url?.href;
 		<!-- Twitter Card -->
 		<meta name="twitter:card" content={twitterCard} />
 		<meta name="twitter:url" content={canonicalUrl} />
-		<meta name="twitter:title" content={`${title} | Trusty Bytes`} />
+		<meta name="twitter:title" content={`${title} | ${siteName}`} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={fullImage} />
 		<meta name="twitter:image:alt" content={imageAlt} />
@@ -117,27 +126,19 @@ const canonicalUrl = canonical || Astro.url?.href;
 			{JSON.stringify({
 				"@context": "https://schema.org",
 				"@type": "Organization",
-				"name": "Trusty Bytes Private Limited",
-				"alternateName": "Trusty Bytes",
+				"name": `${siteName} Private Limited`,
+				"alternateName": siteName,
 				"url": siteUrl,
-				"logo": `${siteUrl}/logo.png`,
-				"description": "Digital engineering company specializing in software development, cloud services, and product engineering. Build scalable, reliable systems with 99.99% uptime.",
-				"address": {
-					"@type": "PostalAddress",
-					"streetAddress": "123 Technology Drive",
-					"addressLocality": "San Francisco",
-					"addressRegion": "CA",
-					"postalCode": "94105",
-					"addressCountry": "US"
-				},
+				"logo": image.startsWith('http') ? image : `${siteUrl}${image}`,
+				"description": siteConfig?.siteDescription || "Digital engineering company specializing in software development, cloud services, and product engineering. Build scalable, reliable systems with 99.99% uptime.",
 				"contactPoint": {
 					"@type": "ContactPoint",
-					"telephone": "+1-555-123-4567",
+					"telephone": siteConfig?.contactPhone || "+1-555-123-4567",
 					"contactType": "Customer Service",
-					"email": "contact@trustybytes.com",
+					"email": siteConfig?.contactEmail || "contact@trustybytes.com",
 					"availableLanguage": ["English"]
 				},
-				"sameAs": [
+				"sameAs": siteConfig?.socialLinks?.map((link: any) => link.url) || [
 					"https://www.linkedin.com/company/trustybytes",
 					"https://twitter.com/trustybytes",
 					"https://github.com/trustybytes"
@@ -168,12 +169,12 @@ const canonicalUrl = canonical || Astro.url?.href;
 		</script>
 	</head>
 	<body>
-		<Header />
+		<Header logoUrl={logoUrl} logoAlt={siteConfig?.logoAlt || siteName} />
 		<ScrollIndicator />
 		<slot />
 		<Chatbot />
 		<ScrollToTop />
-		<Footer />
+		<Footer siteName={siteName} siteConfig={siteConfig} />
 
 		<div class="cookie">
 			<span>We use cookies to improve experience.</span>

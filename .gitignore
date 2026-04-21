@@ -87,6 +87,32 @@ cms/--dry-run
 cms/--single
 
 # ===========================
+# Migration scripts with hardcoded credentials
+# ===========================
+cms/migrations/*.mjs
+
+# ===========================
+# One-time setup scripts
+# ===========================
+cms/apply-indexes.ps1
+cms/fix-webhook-config.ps1
+cms/fix-webhook-port.ps1
+web/fix-rebuild-mode.ps1
+test-webhook.ps1
+
+# ===========================
+# Runtime and temporary files
+# ===========================
+web/rebuild-log.json
+web/rebuild-queue.json
+*.zip
+# Temporary JSON exports
+about-page.json
+point-of-view.json
+policies.json
+product-mvp-thinking.json
+
+# ===========================
 # CMS nested git (remove if intentional)
 # ===========================
 cms/.git/

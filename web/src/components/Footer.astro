@@ -1,5 +1,12 @@
 ---
 import Navigation from './Navigation.astro';
+
+interface Props {
+  siteName?: string;
+  siteConfig?: any;
+}
+
+const { siteName = 'Trusty Bytes', siteConfig } = Astro.props;
 ---
 <footer class="site-footer">
   <div class="container">
@@ -16,6 +23,6 @@ import Navigation from './Navigation.astro';
       <Navigation location="social" />
     </div>
   </div>
-  <div class="footer-bottom">© 2026 Trusty Bytes Pvt. Ltd.</div>
+  <div class="footer-bottom">© 2026 {siteName} Pvt. Ltd.</div>
 </footer>
 

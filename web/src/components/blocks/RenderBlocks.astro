@@ -11,6 +11,7 @@ import CTA from './CTA.astro';
 import RichText from './RichText.astro';
 import StatsGrid from './StatsGrid.astro';
 import ContactForm from '../ContactForm.astro';
+import { normalizeUrlsInBlock } from '../../lib/utils';
 
 interface Props {
   layout: any[];
@@ -18,8 +19,11 @@ interface Props {
 
 const { layout = [] } = Astro.props;
 
+// Normalize all URLs in the layout blocks
+const normalizedLayout = layout.map((block: any) => normalizeUrlsInBlock(block));
+
 // Article mode: first block is a content-hero (inner page, no metaText / gradient)
-const firstBlock = layout[0];
+const firstBlock = normalizedLayout[0];
 const isArticlePage = firstBlock?.blockType === 'hero' && !firstBlock?.metaText;
 
 // Blocks that support articleMode inline rendering (no section wrapper)
@@ -49,7 +53,7 @@ const componentMap: any = {
         <Hero {...firstBlock} />
         <!-- Content body: all non-CTA blocks flow here without section wrappers -->
         <div class="content-body">
-          {layout.slice(1).filter((b: any) => b.blockType !== 'cta').map((block: any) => {
+          {normalizedLayout.slice(1).filter((b: any) => b.blockType !== 'cta').map((block: any) => {
             const Component = componentMap[block.blockType];
             if (!Component) return null;
             const props = articleModeBlocks.has(block.blockType)
@@ -61,12 +65,12 @@ const componentMap: any = {
       </div>
     </section>
     <!-- CTA always gets its own full-width section with gradient background -->
-    {layout.filter((b: any) => b.blockType === 'cta').map((block: any) => (
+    {normalizedLayout.filter((b: any) => b.blockType === 'cta').map((block: any) => (
       <CTA {...block} />
     ))}
   </>
 ) : (
-  layout.map((block: any) => {
+  normalizedLayout.map((block: any) => {
     const Component = componentMap[block.blockType];
     return Component ? <Component {...block} /> : null;
   })

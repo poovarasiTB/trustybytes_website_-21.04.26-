@@ -1,45 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import RenderBlocks from '../components/blocks/RenderBlocks.astro';
-import { getPageBySlug, getPages } from '../lib/payload';
-
-export async function getStaticPaths() {
-  console.log('--- EXECUTING getStaticPaths ---');
-  try {
-    const pages = await getPages();
-    console.log('--- Total pages fetched:', pages?.length);
-
-    // Log all slugs to find the home page one
-    const slugs = pages?.map((p: any) => p.slug);
-    console.log('--- Slugs:', slugs?.join(', '));
-
-    const paths = pages.map((page: any) => {
-      // Root path handling: map 'home' slug to undefined
-      const isHome = page.slug === 'home' || page.slug === 'index' || page.slug === '';
-      if (isHome) console.log('--- Mapped a home page:', page.slug, '-> undefined');
-      const slugValue = isHome ? undefined : page.slug;
-
-      return {
-        params: { slug: slugValue },
-        props: { page },
-      };
-    });
-
-    console.log('--- Paths generated:', paths.length);
-    return paths;
-  } catch (e) {
-    console.error('--- ERROR in getStaticPaths:', e);
-    return [];
-  }
-}
+import { getPageBySlug } from '../lib/payload';
 
 const { slug } = Astro.params;
-let { page } = Astro.props;
 
-if (!page) {
-    const fetchSlug = slug || 'home';
-    page = await getPageBySlug(fetchSlug);
+// Exclude Astro dev toolbar internal paths
+if (slug && slug.startsWith('@id')) {
+  return Astro.redirect('/404', 404);
 }
+
+// Fetch page data dynamically on every request (for development)
+const fetchSlug = slug || 'home';
+const page = await getPageBySlug(fetchSlug);
 
 if (!page) {
     return Astro.redirect('/404', 404);
